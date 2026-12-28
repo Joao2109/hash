@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Hash Generator</title>
+  </head>
+  <body>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        width: 100dvw;
+        height: 100dvh;
+        background-color: #202124;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 10px;
+      }
+      section {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: 1px solid #0097b7;
+      }
+      input,
+      button {
+        width: 100%;
+        max-width: 200px;
+        padding: 10px;
+        color: #fff;
+        outline: none;
+        text-align: center;
+        border-radius: 5px;
+      }
+      input {
+        background-color: #202124;
+        border: 1px solid #0097b7;
+      }
+      button {
+        background-color: #0097b7;
+        border: none;
+        cursor: pointer;
+      }
+      input::placeholder {
+        color: #fff;
+      }
+      p {
+        color: #fff;
+        text-align: center;
+      }
+      @media (max-width: 600px) {
+        body {
+          flex-direction: column;
+        }
+      }
+    </style>
+    <section id="generator">
+      <input id="hash-input" type="text" placeholder="Enter text to hash" />
+      <button id="generate">Generate Hash</button>
+      <p id="result"></p>
+    </section>
+    <section id="comparator">
+      <input
+        id="compare-input"
+        type="text"
+        placeholder="Enter text to compare"
+      />
+      <input
+        id="compare-hash"
+        type="text"
+        placeholder="Enter hash to compare"
+      />
+      <button id="compare">Compare Hashes</button>
+      <p id="comparison-result"></p>
+    </section>
+    <script>
+      const generateButton = document.getElementById("generate");
+      const compareButton = document.getElementById("compare");
+      generateButton.addEventListener("click", async () => {
+        const input = document.getElementById("hash-input").value;
+        const hash = await generateHash(input);
+        document.getElementById("result").textContent = hash;
+      });
+      compareButton.addEventListener("click", async () => {
+        const input1 = document.getElementById("compare-input").value;
+        const input2 = document.getElementById("compare-hash").value;
+        const hash = await generateHash(input1);
+        document.getElementById("comparison-result").textContent =
+          hash === input2 ? "Hashes match!" : "Hashes do not match.";
+      });
+      async function generateHash(text) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(text);
+
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+
+        return hashArray
+          .map((byte) => byte.toString(16).padStart(2, "0"))
+          .join("");
+      }
+
+      document
+        .getElementById("generate")
+        .addEventListener("click", async () => {
+          const input = document.getElementById("input").value;
+          const hash = await generateHash(input);
+
+          document.getElementById("result").textContent = hash;
+        });
+    </script>
+  </body>
+</html>
